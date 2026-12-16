@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Customer Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/auth-check.js"></script>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <a href="customer-panel.html" class="sidebar-logo">
+                <div class="logo-box">
+                    <i data-lucide="utensils"></i>
+                </div>
+                <span>Aura</span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="customer-panel.html" class="sidebar-link active" id="dashboard-nav">
+                <i data-lucide="layout-dashboard"></i> Dashboard
+            </a>
+            <a href="menu.html" class="sidebar-link">
+                <i data-lucide="book-open"></i> Order Now
+            </a>
+            <a href="#" class="sidebar-link" id="my-orders-nav">
+                <i data-lucide="shopping-bag"></i> My Orders
+            </a>
+            <a href="reservations.html" class="sidebar-link">
+                <i data-lucide="calendar"></i> My Reservations
+            </a>
+            <a href="#" class="sidebar-link" id="profile-nav">
+                <i data-lucide="user"></i> My Profile
+            </a>
+            <a href="#" class="sidebar-link" id="review-nav">
+                <i data-lucide="star"></i> Rate & Review
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button onclick="auraLogout()" class="sidebar-link" style="width:100%; border:none; background:none; text-align:left; cursor:pointer;">
+                <i data-lucide="log-out"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div class="flex justify-between items-center mb-8">
+            <div class="flex items-center gap-4">
+                <button class="mobile-menu-toggle">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div>
+                    <h1 style="font-size:1.875rem; font-weight:700; margin-bottom:0.25rem;" id="welcome-msg">Welcome back, Guest!</h1>
+                    <p class="text-secondary">Here's what's happening with your account.</p>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <button class="btn btn-secondary" id="notification-btn" title="Notifications"><i data-lucide="bell"></i></button>
+                <div id="profile-btn" title="My Profile"
+                    style="width:40px; height:40px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; cursor:pointer;">
+                    G
+                </div>
+            </div>
+        </div>
+
+        </div>
+
+        <div class="grid grid-cols-2 gap-8" id="dashboard-content">
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="font-bold text-lg">Recent Orders</h2>
+                    <a href="#" class="text-sm font-medium text-accent" id="view-all-orders">View all</a>
+                </div>
+                <div id="recent-orders-list">
+                    <!-- Orders will be injected here -->
+                    <div class="text-center py-12" id="no-orders-msg">
+                        <div class="mb-4 text-secondary opacity-20">
+                            <i data-lucide="shopping-bag" style="width:48px; height:48px; margin:0 auto;"></i>
+                        </div>
+                        <p class="text-secondary">No orders yet. Ready to taste something delicious?</p>
+                        <a href="menu.html" class="btn btn-primary mt-4">Order Now</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="font-bold text-lg">Upcoming Reservations</h2>
+                    <a href="reservations.html" class="text-sm font-medium text-accent">View all</a>
+                </div>
+                <div id="reservations-list">
+                    <div class="text-center py-12" id="no-reservations-msg">
+                        <div class="mb-4 text-secondary opacity-20">
+                            <i data-lucide="calendar" style="width:48px; height:48px; margin:0 auto;"></i>
+                        </div>
+                        <p class="text-secondary">No upcoming reservations.</p>
+                        <a href="reservations.html" class="btn btn-secondary mt-4">Book a Table</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        </div>
+
+        <div id="my-orders-section" style="display: none;">
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="font-bold text-xl">Order History</h2>
+                </div>
+                <div id="full-orders-list">
+                    <!-- Complete order history will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <div id="profile-section" style="display: none; background: white; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); max-width: 600px;">
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">My Profile</h2>
+            <p class="text-secondary mb-6">Manage your account details and security.</p>
+            
+            <form id="profile-form">
+                <div class="mb-4">
+                    <label class="block mb-2 font-medium">Name</label>
+                    <input type="text" id="profile-name" class="form-input w-full" readonly style="background-color: var(--bg-color);">
+                </div>
+                <div class="mb-4">
+                    <label class="block mb-2 font-medium">Email / Phone</label>
+                    <input type="text" id="profile-email" class="form-input w-full" readonly style="background-color: var(--bg-color);">
+                </div>
+                <div class="mb-6">
+                    <label class="block mb-2 font-medium">New Password</label>
+                    <input type="password" id="profile-password" class="form-input w-full" placeholder="Enter new password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-full">Update Password</button>
+            </form>
+        </div>
+
+        <div id="review-section" style="display: none; background: white; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); max-width: 600px;">
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Rate Your Experience</h2>
+            <p class="text-secondary mb-6">Your feedback helps us improve our service!</p>
+            
+            <form id="review-form">
+                <div class="mb-6">
+                    <label class="block mb-2 font-medium">Rating</label>
+                    <div class="flex gap-1 text-3xl" id="star-rating" style="user-select: none;">
+                        <span class="star" data-value="1" style="cursor: pointer; color: #D1D5DB;">☆</span>
+                        <span class="star" data-value="2" style="cursor: pointer; color: #D1D5DB;">☆</span>
+                        <span class="star" data-value="3" style="cursor: pointer; color: #D1D5DB;">☆</span>
+                        <span class="star" data-value="4" style="cursor: pointer; color: #D1D5DB;">☆</span>
+                        <span class="star" data-value="5" style="cursor: pointer; color: #D1D5DB;">☆</span>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="block mb-2 font-medium">Your Review</label>
+                    <textarea class="form-input" rows="4" placeholder="Tell us what you liked (or didn't like)..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-full">Submit Review</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="js/mock-db.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // 1. Load Data from DB
+        function loadDashboardData() {
+            console.log('Syncing dashboard data...');
+            const user = JSON.parse(localStorage.getItem('aura_user') || '{"name": "Guest", "isLoggedIn": false}');
+            
+            // Update UI with User Info
+            const welcomeEl = document.getElementById('welcome-msg');
+            const profileEl = document.getElementById('profile-btn');
+            if (welcomeEl) welcomeEl.innerText = `Welcome back, ${user.name}!`;
+            if (profileEl) profileEl.innerText = user.name.charAt(0).toUpperCase();
+
+            const allOrders = window.db.get('orders');
+            
+            // Unified Filter: Show YOUR orders + Guest orders for better demo
+            const userOrders = allOrders.filter(o => {
+                const customerName = (o.customer || '').trim().toLowerCase();
+                const currentUserName = (user.name || '').trim().toLowerCase();
+                
+                if (!user.isLoggedIn) {
+                    return customerName.includes('guest') || currentUserName.includes('guest');
+                }
+                return customerName === currentUserName || customerName.includes('guest');
+            });
+
+            const recentOrdersContainer = document.getElementById('recent-orders-list');
+            const fullOrdersContainer = document.getElementById('full-orders-list');
+            const noOrdersMsg = document.getElementById('no-orders-msg');
+            
+            const reservationsContainer = document.getElementById('reservations-list');
+            const noReservationsMsg = document.getElementById('no-reservations-msg');
+            const allReservations = window.db.get('reservations') || [];
+            
+            // Clear containers
+            if (recentOrdersContainer) recentOrdersContainer.innerHTML = ''; 
+            if (fullOrdersContainer) fullOrdersContainer.innerHTML = '';
+
+            if (reservationsContainer) {
+                Array.from(reservationsContainer.children).forEach(c => {
+                    if (c.id !== 'no-reservations-msg') reservationsContainer.removeChild(c);
+                });
+            }
+
+            if (allReservations.length > 0) {
+                if (noReservationsMsg) noReservationsMsg.style.display = 'none';
+                allReservations.forEach(res => {
+                    const resItem = document.createElement('div');
+                    resItem.style.borderBottom = '1px solid var(--border-color)';
+                    resItem.style.padding = '1rem 0';
+                    resItem.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="font-weight:600;">${res.date} at ${res.time}</div>
+                                <div class="text-secondary" style="font-size:0.875rem;">${res.guests} Guests • Booking #${res.id}</div>
+                            </div>
+                            <div>
+                                <span class="badge badge-success" style="font-size:0.65rem;">${res.status}</span>
+                            </div>
+                        </div>
+                    `;
+                    reservationsContainer.appendChild(resItem);
+                });
+            } else {
+                if (noReservationsMsg) noReservationsMsg.style.display = 'block';
+            }
+
+            if (userOrders.length > 0) {
+                if (noOrdersMsg) noOrdersMsg.style.display = 'none';
+                
+                // Populate both lists simultaneously
+                userOrders.forEach((order, index) => {
+                    // Create element for Full History
+                    const fullItem = createOrderElement(order);
+                    if (fullOrdersContainer) fullOrdersContainer.appendChild(fullItem);
+                    
+                    // Create separate element for Recent List (last 5)
+                    if (index < 5 && recentOrdersContainer) {
+                        const recentItem = createOrderElement(order);
+                        recentOrdersContainer.appendChild(recentItem);
+                    }
+                });
+                
+                // Global Toggle Listener for all dynamically created summary rows
+                document.querySelectorAll('.order-summary-row').forEach(row => {
+                    // Remove old listener if any to avoid double triggers
+                    const newRow = row.cloneNode(true);
+                    row.parentNode.replaceChild(newRow, row);
+                    
+                    newRow.addEventListener('click', () => {
+                        const box = newRow.nextElementSibling;
+                        const chev = newRow.querySelector('i[data-lucide="chevron-down"]');
+                        const isOpen = box.style.display === 'block';
+                        box.style.display = isOpen ? 'none' : 'block';
+                        if (chev) chev.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+                    });
+                });
+                
+                lucide.createIcons();
+            } else {
+                if (noOrdersMsg) noOrdersMsg.style.display = 'block';
+            }
+            
+            showSyncToast();
+        }
+
+        function showSyncToast() {
+            const existing = document.getElementById('sync-toast');
+            if (existing) existing.remove();
+            
+            const toast = document.createElement('div');
+            toast.id = 'sync-toast';
+            toast.style.cssText = 'position:fixed; bottom:20px; right:20px; background:rgba(0,0,0,0.8); color:white; padding:8px 16px; border-radius:30px; font-size:12px; z-index:1000; display:flex; align-items:center; gap:8px; opacity:0; transition:opacity 0.3s; pointer-events:none;';
+            toast.innerHTML = '<i data-lucide="refresh-cw" style="width:12px; height:12px;" class="animate-spin"></i> Data Synced';
+            document.body.appendChild(toast);
+            lucide.createIcons();
+            
+            setTimeout(() => toast.style.opacity = '1', 100);
+            setTimeout(() => toast.style.opacity = '0', 2000);
+        }
+
+        function createOrderElement(order) {
+            const orderItem = document.createElement('div');
+            orderItem.className = 'order-expand-item';
+            orderItem.style.borderBottom = '1px solid var(--border-color)';
+            
+            const date = new Date(order.time).toLocaleDateString();
+            const itemsCount = order.items_count || (order.items ? order.items.length : 0);
+            
+            let itemsHtml = (order.items || []).map(item => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; font-size:0.875rem;">
+                    <span class="text-secondary">${item.quantity}x ${item.name}</span>
+                    <span>₹${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('') || '<p class="text-secondary">No item details available.</p>';
+
+            orderItem.innerHTML = `
+                <div class="order-summary-row" style="padding:1.25rem 0; display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+                    <div>
+                        <div style="font-weight:600; display:flex; align-items:center; gap:2px;">
+                            #${order.id} <i data-lucide="chevron-down" style="width:14px; height:14px; color:var(--text-secondary);"></i>
+                        </div>
+                        <div class="text-secondary" style="font-size:0.75rem;">${date} • ${itemsCount} items</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:600;">₹${order.total.toFixed(2)}</div>
+                        <span class="badge ${order.status === 'Pending' ? 'badge-warning' : 'badge-success'}" style="font-size:0.65rem;">${order.status}</span>
+                    </div>
+                </div>
+                <div class="order-details-box" style="display:none; padding:1rem; background:rgba(0,0,0,0.02); border-radius:var(--radius-md); margin-bottom:1rem; border:1px dashed var(--border-color);">
+                    <h4 style="font-size:0.75rem; text-transform:uppercase; color:var(--text-secondary); letter-spacing:0.05em; margin-bottom:0.75rem;">Order Items (incl. tax)</h4>
+                    ${itemsHtml}
+                    <div style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; font-weight:700;">
+                        <span>Final Amount Paid</span>
+                        <span>₹${order.total.toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+            return orderItem;
+        }
+
+        loadDashboardData();
+
+        // Real-time Update Listeners
+        window.addEventListener('aura_db_update', () => {
+            loadDashboardData();
+        });
+
+        // Polling fallback (faster)
+        setInterval(loadDashboardData, 5000);
+
+        // Navigation
+        const dashboardNav = document.getElementById('dashboard-nav');
+        const myOrdersNav = document.getElementById('my-orders-nav');
+        const reviewNav = document.getElementById('review-nav');
+        const profileNav = document.getElementById('profile-nav');
+        
+        const dashboardContent = document.getElementById('dashboard-content');
+        const myOrdersSection = document.getElementById('my-orders-section');
+        const reviewSection = document.getElementById('review-section');
+        const profileSection = document.getElementById('profile-section');
+
+        function switchView(view) {
+            dashboardNav.classList.remove('active');
+            myOrdersNav.classList.remove('active');
+            reviewNav.classList.remove('active');
+            profileNav.classList.remove('active');
+            
+            dashboardContent.style.display = 'none';
+            myOrdersSection.style.display = 'none';
+            reviewSection.style.display = 'none';
+            profileSection.style.display = 'none';
+
+            if (view === 'dashboard') {
+                dashboardNav.classList.add('active');
+                dashboardContent.style.display = 'grid';
+            } else if (view === 'orders') {
+                myOrdersNav.classList.add('active');
+                myOrdersSection.style.display = 'block';
+            } else if (view === 'review') {
+                reviewNav.classList.add('active');
+                reviewSection.style.display = 'block';
+            } else if (view === 'profile') {
+                profileNav.classList.add('active');
+                profileSection.style.display = 'block';
+                
+                // Populate profile data
+                const user = JSON.parse(localStorage.getItem('aura_user') || '{}');
+                document.getElementById('profile-name').value = user.name || 'Guest User';
+                document.getElementById('profile-email').value = user.email || user.phone || 'guest@aura.com';
+            }
+        }
+
+        dashboardNav.addEventListener('click', (e) => { e.preventDefault(); switchView('dashboard'); });
+        myOrdersNav.addEventListener('click', (e) => { e.preventDefault(); switchView('orders'); });
+        reviewNav.addEventListener('click', (e) => { e.preventDefault(); switchView('review'); });
+        profileNav.addEventListener('click', (e) => { e.preventDefault(); switchView('profile'); });
+        document.getElementById('view-all-orders').addEventListener('click', (e) => { e.preventDefault(); switchView('orders'); });
+
+        // Star Rating Setup
+        const starsContainer = document.getElementById('star-rating');
+        let currentRating = 0;
+        let hoverRating = 0;
+
+        function updateStarStyles() {
+            const stars = document.querySelectorAll('#star-rating .star');
+            stars.forEach((star, index) => {
+                const isActive = (index + 1) <= (hoverRating || currentRating);
+                star.innerText = isActive ? '★' : '☆';
+                star.style.color = isActive ? '#FBBF24' : '#D1D5DB';
+            });
+        }
+
+        function setupStars() {
+            const starIcons = document.querySelectorAll('#star-rating .star');
+            starIcons.forEach((star, index) => {
+                const value = index + 1;
+                
+                star.addEventListener('mouseover', () => {
+                    hoverRating = value;
+                    updateStarStyles();
+                });
+                star.addEventListener('mouseout', () => {
+                    hoverRating = 0;
+                    updateStarStyles();
+                });
+                star.addEventListener('click', () => {
+                    currentRating = value;
+                    updateStarStyles();
+                });
+            });
+        }
+        
+        setupStars();
+
+        // Profile Form Submission
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newPassword = document.getElementById('profile-password').value;
+            if (newPassword.length < 6) {
+                alert('Password must be at least 6 characters long.');
+                return;
+            }
+            const user = JSON.parse(localStorage.getItem('aura_user') || '{}');
+            user.password = newPassword;
+            localStorage.setItem('aura_user', JSON.stringify(user));
+            alert('Password updated successfully! Please re-login.');
+            document.getElementById('profile-password').value = '';
+        });
+
+        // Top Buttons Logic
+        document.getElementById('notification-btn').addEventListener('click', () => {
+            alert('You have no new notifications. Your order #ORD-1025 is being prepared.');
+        });
+
+        document.getElementById('profile-btn').addEventListener('click', () => {
+            const user = JSON.parse(localStorage.getItem('aura_user') || '{"name": "Guest User"}');
+            alert(`Aura Customer Profile: ${user.name}\nJoined: March 2026\nLoyalty Points: 850`);
+        });
+
+        // Logout Logic
+        document.getElementById('customer-logout').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('aura_user');
+            localStorage.removeItem('aura_logged_in');
+            window.location.href = 'index.html';
+        });
+
+        // Form Submission
+        document.getElementById('review-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (currentRating === 0) {
+                alert('Please select a rating');
+                return;
+            }
+            alert('Thank you for your review! It has been submitted.');
+            location.reload();
+        });
+    </script>
+</body>
+
+</html>

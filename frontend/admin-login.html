@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Admin Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-color);
+            padding: 1rem;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            background: var(--accent);
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card animate-fade-in">
+            <div class="auth-header">
+                <a href="index.html" class="auth-logo">
+                    <i data-lucide="shield-check"></i>
+                </a>
+                <h1 style="font-size:1.5rem; margin-bottom:0.5rem;">Admin Access</h1>
+                <p class="text-secondary text-sm">Sign in to manage the restaurant portal.</p>
+            </div>
+
+            <form action="dashboard-admin.html">
+                <div class="form-group">
+                    <label class="form-label" for="email">Admin Email</label>
+                    <input type="email" id="email" class="form-input" placeholder="admin@aura.com" required>
+                </div>
+                <div class="form-group mb-6">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="form-label mb-0" for="password">Password</label>
+                        <a href="#" class="text-sm font-medium">Forgot password?</a>
+                    </div>
+                    <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:1rem; padding:0.75rem;">
+                    Admin Login
+                </button>
+            </form>
+
+            <div style="text-align:center; position:relative; margin:1.5rem 0;">
+                <hr style="border-top:1px solid var(--border-color); border-bottom:none;">
+                <span class="text-xs text-secondary px-2 bg-card"
+                    style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); padding: 0 0.5rem; background: var(--card-bg);">Or</span>
+            </div>
+
+            <div class="text-center text-sm">
+                <a href="login.html" class="font-medium">Go to Customer Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Secure Payment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .payment-container {
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        .payment-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .method-card {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .method-card:hover {
+            border-color: var(--accent);
+            background: var(--background);
+        }
+
+        .method-card.active {
+            border-color: var(--accent);
+            background: rgba(var(--accent-rgb), 0.05);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .method-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="nav-brand">
+                <i data-lucide="utensils"></i> Aura
+            </a>
+        </div>
+    </nav>
+
+    <main class="container py-12">
+        <div class="payment-container card">
+            <header class="mb-8">
+                <h1 style="font-size:1.5rem; margin-bottom:0.25rem;">Secure Payment</h1>
+                <p class="text-secondary">Complete your transaction to place the order.</p>
+            </header>
+
+            <div style="background:var(--background); padding:1rem; border-radius:var(--radius); margin-bottom:2rem;">
+                <div class="flex justify-between items-center">
+                    <span class="text-secondary font-medium">Order Total</span>
+                    <span id="final-amount" style="font-size:1.5rem; font-weight:700;">₹0</span>
+                </div>
+            </div>
+
+            <h3 style="font-size:1rem; margin-bottom:1rem;">Select Payment Method</h3>
+            <div class="payment-methods" id="payment-methods">
+                <div class="method-card active" data-method="UPI">
+                    <div class="method-icon"><i data-lucide="smartphone" style="color:#0ea5e9;"></i></div>
+                    <div style="flex:1;">
+                        <div style="font-weight:600;">UPI Gateway</div>
+                        <div class="text-secondary" style="font-size:0.75rem;">GPay, PhonePe, Paytm</div>
+                    </div>
+                </div>
+                <div class="method-card" data-method="Card">
+                    <div class="method-icon"><i data-lucide="credit-card" style="color:#6366f1;"></i></div>
+                    <div style="flex:1;">
+                        <div style="font-weight:600;">Credit / Debit Card</div>
+                        <div class="text-secondary" style="font-size:0.75rem;">Visa, Mastercard, RuPay</div>
+                    </div>
+                </div>
+                <div class="method-card" data-method="Cash">
+                    <div class="method-icon"><i data-lucide="banknote" style="color:#22c55e;"></i></div>
+                    <div style="flex:1;">
+                        <div style="font-weight:600;">Pay at Restaurant</div>
+                        <div class="text-secondary" style="font-size:0.75rem;">Pay after dining with cash</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary w-full mt-8" id="pay-now-btn" style="padding:1rem; font-size:1.1rem; border-radius:12px;">
+                Complete Payment <i data-lucide="shield-check" style="width:18px;"></i>
+            </button>
+
+            <p class="text-secondary text-center mt-6" style="font-size:0.75rem;">
+                <i data-lucide="lock" style="width:12px; height:12px; display:inline-block;"></i> All transactions are secure and encrypted.
+            </p>
+        </div>
+    </main>
+
+    <script src="js/mock-db.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // 1. Load Total from Session
+        const cart = JSON.parse(sessionStorage.getItem('aura_cart') || '[]');
+        if (cart.length === 0) {
+            window.location.href = 'menu.html';
+        }
+
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const tax = subtotal * 0.05;
+        const total = subtotal + tax;
+        document.getElementById('final-amount').innerText = '₹' + total.toFixed(2);
+
+        // 2. Method Selection
+        const methodCards = document.querySelectorAll('.method-card');
+        methodCards.forEach(card => {
+            card.addEventListener('click', () => {
+                methodCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+            });
+        });
+
+        // 3. Complete Payment Logic
+        document.getElementById('pay-now-btn').addEventListener('click', function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="animate-spin" style="width:18px;"></i> Processing...`;
+            btn.disabled = true;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                const activeMethod = document.querySelector('.method-card.active').getAttribute('data-method');
+                
+                // Create the Order Object
+                const orderId = 'ORD-' + (1000 + Math.floor(Math.random() * 9000));
+                const user = JSON.parse(localStorage.getItem('aura_user') || '{"name": "Guest User"}');
+                const newOrder = {
+                    id: orderId,
+                    type: activeMethod === 'Cash' ? 'Dine-in' : 'Online',
+                    status: 'Pending',
+                    total: total,
+                    items_count: cart.reduce((sum, item) => sum + item.quantity, 0),
+                    items: cart,
+                    payment_method: activeMethod,
+                    time: new Date().getTime(),
+                    customer: user.name
+                };
+
+                // Save to Global Mock DB
+                window.db.addOrder(newOrder);
+
+                // Clear Cart
+                sessionStorage.removeItem('aura_cart');
+
+                // Success Feedback
+                btn.innerHTML = `<i data-lucide="check-circle" style="width:18px;"></i> Payment Successful!`;
+                btn.style.background = 'var(--success)';
+                lucide.createIcons();
+
+                setTimeout(() => {
+                    window.location.href = 'customer-panel.html';
+                }, 1500);
+            }, 2000);
+        });
+    </script>
+</body>
+
+</html>

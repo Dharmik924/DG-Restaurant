@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Admin - Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/auth-check.js"></script>
+    <style>
+        .settings-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .settings-nav {
+            display: flex;
+            flex-direction: row;
+            gap: 2rem;
+            background: transparent;
+            padding: 0;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .settings-nav-item {
+            padding: 1rem 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            bottom: -2px;
+        }
+
+        .settings-nav-item:hover {
+            color: var(--text-primary);
+        }
+
+        .settings-nav-item.active {
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .settings-nav-item i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .settings-header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .settings-header h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .settings-header p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--success);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--background);
+        }
+
+        .toggle-row:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+
+<body class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard-admin.html" class="sidebar-logo">
+                <div class="logo-box">
+                    <i data-lucide="shield-check"></i>
+                </div>
+                <span>Aura Admin</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard-admin.html" class="sidebar-link"><i data-lucide="layout-dashboard"></i> Overview</a>
+            <a href="admin-menu.html" class="sidebar-link"><i data-lucide="utensils"></i> Menu Items</a>
+            <a href="admin-orders.html" class="sidebar-link"><i data-lucide="shopping-bag"></i> Orders</a>
+            <a href="admin-reservations.html" class="sidebar-link"><i data-lucide="calendar-check"></i> Reservations</a>
+            <a href="admin-customers-staff.html" class="sidebar-link active"><i data-lucide="users"></i> Customers & Staff</a>
+            <a href="admin-payments.html" class="sidebar-link"><i data-lucide="credit-card"></i> Payments & Invoices</a>
+            <a href="admin-reviews.html" class="sidebar-link"><i data-lucide="star"></i> Ratings & Reviews</a>
+            <a href="admin-settings.html" class="sidebar-link"><i data-lucide="clock"></i> Store Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button onclick="auraLogout()" class="sidebar-link" style="width:100%; border:none; background:none; text-align:left; cursor:pointer;"><i data-lucide="log-out"></i> Logout</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="page-header">
+            <button class="mobile-menu-toggle">
+                <i data-lucide="menu"></i>
+            </button>
+            <div>
+                <h2 style="font-size: 1.25rem;">Store Settings</h2>
+                <p class="text-secondary" style="font-size: 0.875rem; margin-top: 0.25rem;">Configure your restaurant
+                    details and system preferences.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="btn btn-primary">Save Changes</button>
+                <div
+                    style="width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items:center; justify-content:center; font-weight:600;">
+                    A</div>
+            </div>
+        </header>
+
+        <div class="content-wrapper settings-container">
+
+            <!-- Side Navigation -->
+            <div class="settings-nav">
+                <div class="settings-nav-item active"><i data-lucide="store" style="width:18px;"></i> General Profile
+                </div>
+                <div class="settings-nav-item"><i data-lucide="clock" style="width:18px;"></i> Operating Hours</div>
+                <div class="settings-nav-item"><i data-lucide="globe" style="width:18px;"></i> Website/SEO</div>
+                <div class="settings-nav-item"><i data-lucide="bell" style="width:18px;"></i> Notifications</div>
+                <div class="settings-nav-item"><i data-lucide="shield" style="width:18px;"></i> Security & Backup</div>
+            </div>
+
+            <!-- Settings Content -->
+            <div>
+                <div class="settings-section">
+                    <div class="settings-header">
+                        <h3>General Profile</h3>
+                        <p>Update your main restaurant identity and location details.</p>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group full-width"
+                            style="display:flex; align-items:center; gap:2rem; margin-bottom: 1rem;">
+                            <div
+                                style="width:80px; height:80px; border-radius:50%; background:var(--background); border:2px dashed var(--border-color); display:flex; align-items:center; justify-content:center; color:var(--text-secondary); cursor:pointer;">
+                                <i data-lucide="camera"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight:500; margin-bottom:0.25rem;">Store Logo</div>
+                                <div class="text-secondary" style="font-size:0.75rem; margin-bottom:0.5rem;">Recommended
+                                    size: 256x256px. JPG, PNG.</div>
+                                <button class="btn btn-secondary"
+                                    style="padding:0.4rem 0.8rem; font-size:0.875rem;">Upload New</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Restaurant Name</label>
+                            <input type="text" class="form-input" value="Aura Restaurant & Bar">
+                        </div>
+                        <div class="form-group">
+                            <label>Business Email</label>
+                            <input type="email" class="form-input" value="contact@aurarestaurant.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" class="form-input" value="+91 9988776655">
+                        </div>
+                        <div class="form-group">
+                            <label>Tax ID (GSTIN/VAT)</label>
+                            <input type="text" class="form-input" value="27AABCU9603R1Z2">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Address</label>
+                            <textarea class="form-input"
+                                rows="2">124 Main Street, Koramangala, Bangalore, 560034</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                </div>
+
+                <div id="operating-hours-section" class="settings-section" style="display: none;">
+                    <div class="settings-header">
+                        <h3>Operating Hours</h3>
+                        <p>Set your restaurant's weekly opening and closing times.</p>
+                    </div>
+                    <div id="hours-grid" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <!-- Days will be injected here -->
+                    </div>
+                </div>
+
+                <div id="seo-section" class="settings-section" style="display: none;">
+                    <div class="settings-header">
+                        <h3>Website & SEO</h3>
+                        <p>Configure how your restaurant appears in search engines and social media.</p>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Site Title</label>
+                            <input type="text" class="form-input" value="Aura Restaurant | 100% Pure Veg Fine Dining">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Meta Description</label>
+                            <textarea class="form-input" rows="3">Experience exquisite vegetarian flavors wrapped in a modern, minimalistic ambiance. Order online or reserve a table at Aura.</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Instagram URL</label>
+                            <input type="url" class="form-input" value="https://instagram.com/aura_dining">
+                        </div>
+                        <div class="form-group">
+                            <label>Facebook URL</label>
+                            <input type="url" class="form-input" value="https://facebook.com/aurarestarant">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="notifications-section" class="settings-section" style="display: none;">
+                    <div class="settings-header">
+                        <h3>Notifications</h3>
+                        <p>Manage how you and your staff receive system alerts.</p>
+                    </div>
+                    <div class="toggle-row">
+                        <div>
+                            <div style="font-weight: 500;">New Order Emails</div>
+                            <div class="text-secondary" style="font-size: 0.75rem;">Receive an email for every new online order.</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <div>
+                            <div style="font-weight: 500;">Reservation Alerts</div>
+                            <div class="text-secondary" style="font-size: 0.75rem;">Get notified when someone books a table.</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <div>
+                            <div style="font-weight: 500;">SMS Notifications</div>
+                            <div class="text-secondary" style="font-size: 0.75rem;">Send confirmation SMS to customers (requires API).</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="security-section" class="settings-section" style="display: none;">
+                    <div class="settings-header">
+                        <h3>Security & Backup</h3>
+                        <p>Protect your store data and manage system recoveries.</p>
+                    </div>
+                    <div class="form-grid" style="margin-bottom: 2rem;">
+                        <div class="form-group">
+                            <label>New Admin Password</label>
+                            <input type="password" class="form-input" placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input type="password" class="form-input" placeholder="••••••••">
+                        </div>
+                    </div>
+                    <div style="padding: 1.5rem; background: var(--background); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.25rem;">Manual Database Backup</div>
+                            <div class="text-secondary" style="font-size: 0.875rem;">Download a full snapshot of your orders, menu, and customers.</div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="alert('Backup started... Your file will download shortly.')"><i data-lucide="download" style="width:16px;"></i> Download Backup</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Section Switching
+        const navItems = document.querySelectorAll('.settings-nav-item');
+        const sections = {
+            'General Profile': document.querySelector('.settings-section:nth-child(1)'),
+            'Operating Hours': document.getElementById('operating-hours-section'),
+            'Website/SEO': document.getElementById('seo-section'),
+            'Notifications': document.getElementById('notifications-section'),
+            'Security & Backup': document.getElementById('security-section')
+        };
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetText = item.innerText.trim();
+                
+                // Update Nav Active State
+                navItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                // Hide All Sections
+                Object.values(sections).forEach(s => s.style.display = 'none');
+
+                // Show Selected Section
+                if (sections[targetText]) {
+                    sections[targetText].style.display = 'block';
+                    if (targetText === 'Operating Hours') loadHours();
+                }
+            });
+        });
+
+        // Load and Render Hours
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        let operatingHours = {};
+
+        async function loadHours() {
+            if (Object.keys(operatingHours).length > 0) return; // Already loaded
+            
+            try {
+                operatingHours = {
+                    monday: { open: "09:00", close: "22:00", closed: false },
+                    tuesday: { open: "09:00", close: "22:00", closed: false },
+                    wednesday: { open: "09:00", close: "22:00", closed: false },
+                    thursday: { open: "09:00", close: "22:00", closed: false },
+                    friday: { open: "09:00", close: "23:00", closed: false },
+                    saturday: { open: "10:00", close: "23:00", closed: false },
+                    sunday: { open: "10:00", close: "21:00", closed: true }
+                };
+                renderHours();
+            } catch (error) {
+                console.error('Error loading hours:', error);
+            }
+        }
+
+        function renderHours() {
+            const grid = document.getElementById('hours-grid');
+            grid.innerHTML = '';
+
+            days.forEach(day => {
+                const dayKey = day.toLowerCase();
+                const config = operatingHours[dayKey];
+                
+                const row = document.createElement('div');
+                row.className = 'toggle-row';
+                row.innerHTML = `
+                    <div style="width: 120px; font-weight: 500;">${day}</div>
+                    <div class="flex items-center gap-4 flex-1">
+                        <input type="time" class="form-input" value="${config.open}" ${config.closed ? 'disabled' : ''} onchange="updateHour('${dayKey}', 'open', this.value)">
+                        <span class="text-secondary">to</span>
+                        <input type="time" class="form-input" value="${config.close}" ${config.closed ? 'disabled' : ''} onchange="updateHour('${dayKey}', 'close', this.value)">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs ${config.closed ? 'text-danger' : 'text-success'}">${config.closed ? 'Closed' : 'Open'}</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${!config.closed ? 'checked' : ''} onchange="toggleDay('${dayKey}', !this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                `;
+                grid.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        window.updateHour = (day, field, value) => {
+            operatingHours[day][field] = value;
+        };
+
+        window.toggleDay = (day, isClosed) => {
+            operatingHours[day].closed = isClosed;
+            renderHours();
+        };
+
+        document.querySelector('.btn-primary').addEventListener('click', async () => {
+            alert('Settings saved successfully!');
+        });
+    </script>
+</body>
+
+</html>

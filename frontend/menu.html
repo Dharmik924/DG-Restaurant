@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Digital Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/auth-check.js"></script>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="nav-brand">
+                <i data-lucide="utensils"></i> Aura
+            </a>
+            <div class="nav-links">
+                <a href="menu.html" class="nav-link active">Menu</a>
+                <a href="reservations.html" class="nav-link">Reservations</a>
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="cart.html" class="btn btn-primary"><i data-lucide="shopping-cart"
+                        style="width: 16px; height: 16px;"></i> Cart (2)</a>
+            </div>
+            <button class="mobile-menu-toggle">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="container py-12">
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 style="font-size:2rem; margin-bottom:0.5rem;">Digital Menu</h1>
+                <p class="text-secondary">Discover our seasonal offerings.</p>
+            </div>
+            <div style="width:300px; position:relative;">
+                <i data-lucide="search"
+                    style="position:absolute; left:0.75rem; top:50%; transform:translateY(-50%); width:16px; height:16px; color:var(--text-secondary);"></i>
+                <input type="text" id="menu-search" placeholder="Search dishes..." class="form-input"
+                    style="padding-left:2.5rem; background:var(--card-bg);">
+            </div>
+        </header>
+
+        <!-- Categories Filters -->
+        <div class="flex gap-2 mb-8" style="overflow-x:auto; padding-bottom:1rem;" id="menu-filters">
+            <button class="btn filter-btn active"
+                style="background:var(--accent); color:#fff; border-radius:var(--radius-full);" data-filter="all">All
+                Items</button>
+            <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full);"
+                data-filter="north-indian">North Indian</button>
+            <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full);"
+                data-filter="south-indian">South Indian</button>
+            <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full);"
+                data-filter="breads">Breads</button>
+            <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full);"
+                data-filter="desserts">Desserts</button>
+            <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full);"
+                data-filter="beverages">Beverages</button>
+            <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full);"
+                data-filter="chinese">Veg Chinese</button>
+        </div>
+
+        <!-- Menu Grid -->
+        <h2 style="font-size:1.5rem; margin-bottom:1.5rem;">Digital Menu Items</h2>
+        <div class="grid grid-cols-4 gap-4" id="main-menu"></div>
+        <script src="js/mock-db.js"></script>
+        <script>
+            function renderMenu() {
+                const menuGrid = document.getElementById('main-menu');
+                const items = window.db ? window.db.get('menu') : [];
+                const searchInput = document.getElementById('menu-search');
+                const searchQuery = searchInput ? searchInput.value.toLowerCase() : '';
+                const activeFilterObj = document.querySelector('#menu-filters .active');
+                const activeFilter = activeFilterObj ? activeFilterObj.getAttribute('data-filter') : 'all';
+
+                let html = '';
+                items.forEach((item, index) => {
+                    if (searchQuery && !item.name.toLowerCase().includes(searchQuery) && !(item.desc||'').toLowerCase().includes(searchQuery)) return;
+                    if (activeFilter !== 'all' && item.category !== activeFilter) return;
+
+                    const category = item.category;
+                    const imgUrl = item.img; 
+                    
+                    // Added object mapping
+                    html += `<div class="card menu-card flex flex-col animate-fade-in" style="animation-delay:${(index % 10)*0.03}s; height: 100%; display: flex;" data-category="${category}">
+                        <div class="menu-img flex items-center justify-center" style="background:#E5E7EB; border-radius:var(--radius-md); padding:0; height:180px;">
+                            <img src="${imgUrl}" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;" alt="${item.name}" loading="lazy" onerror="this.src='images/media__1773303494335.png'">
+                        </div>
+                        <div class="flex justify-between items-center mb-2 mt-4" style="flex-wrap: wrap; gap: 4px;">
+                            <h3 class="font-semibold text-sm m-0">${item.name}</h3>
+                            <span class="price m-0">₹${item.price}</span>
+                        </div>
+                        <p class="text-xs text-secondary mb-4" style="flex-grow: 1;">${item.desc}</p>
+                        <div style="margin-top:auto;">
+                            <button class="btn btn-secondary w-full" style="width:100%; font-size:0.75rem;"><i data-lucide="plus" style="width:14px;height:14px;"></i> Add to Cart</button>
+                        </div>
+                    </div>`;
+                });
+                menuGrid.innerHTML = html;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+
+            // Initial render
+            document.addEventListener('DOMContentLoaded', () => {
+                renderMenu();
+                
+                const searchInput = document.getElementById('menu-search');
+                if(searchInput) searchInput.addEventListener('input', renderMenu);
+                
+                document.querySelectorAll('#menu-filters .filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('#menu-filters .filter-btn').forEach(b => {
+                            b.classList.remove('active');
+                            b.classList.add('btn-secondary');
+                            b.style.background = '';
+                            b.style.color = '';
+                        });
+                        btn.classList.add('active');
+                        btn.classList.remove('btn-secondary');
+                        btn.style.background = 'var(--accent)';
+                        btn.style.color = '#fff';
+                        renderMenu();
+                    });
+                });
+            });
+            // Re-render if database updates
+            window.addEventListener('aura_db_update', renderMenu);
+        </script>
+
+    </main>
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="js/mock-db.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

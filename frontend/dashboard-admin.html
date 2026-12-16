@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/auth-check.js"></script>
+</head>
+
+<body class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard-admin.html" class="nav-brand">
+                <i data-lucide="shield-check"></i> Aura Admin
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard-admin.html" class="sidebar-link active"><i data-lucide="layout-dashboard"></i>
+                Overview</a>
+            <a href="admin-menu.html" class="sidebar-link"><i data-lucide="utensils"></i> Menu Items</a>
+            <a href="admin-orders.html" class="sidebar-link"><i data-lucide="shopping-bag"></i> Orders</a>
+            <a href="admin-reservations.html" class="sidebar-link"><i data-lucide="calendar-check"></i> Reservations</a>
+            <a href="admin-customers-staff.html" class="sidebar-link"><i data-lucide="users"></i> Customers & Staff</a>
+            <a href="admin-payments.html" class="sidebar-link"><i data-lucide="credit-card"></i> Payments & Invoices</a>
+            <a href="admin-reviews.html" class="sidebar-link"><i data-lucide="star"></i> Ratings & Reviews</a>
+            <a href="admin-settings.html" class="sidebar-link"><i data-lucide="clock"></i> Store Settings</a>
+        </nav>
+        <div style="padding: 1.5rem; border-top: 1px solid var(--border-color);">
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                <a href="#" class="btn btn-primary" style="width: 100%; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: inherit;"><i data-lucide="gem"></i> Go Premium</a>
+            </div>
+            <button onclick="auraLogout()" class="btn btn-secondary"
+                style="width: 100%; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: inherit; border: 1px solid var(--border-color);"><i
+                    data-lucide="log-out"></i> Logout</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="page-header">
+            <div class="flex items-center gap-4">
+                <button class="mobile-menu-toggle">
+                    <i data-lucide="menu"></i>
+                </button>
+                <h2 style="font-size: 1.125rem;">Dashboard Overview</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="badge badge-success">Restaurant Open</span>
+                <button class="btn btn-secondary"><i data-lucide="bell"></i></button>
+                <div
+                    style="width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items:center; justify-content:center; font-weight:600;">
+                    A</div>
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-4 mb-8">
+                <div class="card">
+                    <p class="text-secondary text-sm mb-2 flex items-center gap-2"><i data-lucide="indian-rupee"
+                            style="width:16px;"></i> Revenue Today</p>
+                    <h3>₹95,480</h3>
+                </div>
+                <div class="card">
+                    <p class="text-secondary text-sm mb-2 flex items-center gap-2"><i data-lucide="shopping-bag"
+                            style="width:16px;"></i> Total Orders</p>
+                    <h3>142</h3>
+                </div>
+                <div class="card">
+                    <p class="text-secondary text-sm mb-2 flex items-center gap-2"><i data-lucide="users"
+                            style="width:16px;"></i> Active Tables</p>
+                    <h3>8 / 12</h3>
+                </div>
+                <div class="card">
+                    <p class="text-secondary text-sm mb-2 flex items-center gap-2"><i data-lucide="calendar"
+                            style="width:16px;"></i> Upcoming Reservations</p>
+                    <h3>14</h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3">
+                <!-- Recent Orders -->
+                <div class="card" style="grid-column: span 2;">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 style="font-size:1.125rem;">Recent Orders</h3>
+                        <a href="#" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">View
+                            All</a>
+                    </div>
+                    <table style="width:100%; text-align:left; border-collapse: collapse;">
+                        <thead>
+                            <tr
+                                style="border-bottom:1px solid var(--border-color); color:var(--text-secondary); font-size:0.875rem;">
+                                <th style="padding-bottom:0.75rem;">Order ID</th>
+                                <th style="padding-bottom:0.75rem;">Table/Customer</th>
+                                <th style="padding-bottom:0.75rem;">Amount</th>
+                                <th style="padding-bottom:0.75rem;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody style="font-size:0.875rem;">
+                            <tr style="border-bottom:1px solid var(--border-color);">
+                                <td style="padding:1rem 0; font-weight:500;">#ORD-1024</td>
+                                <td>Table 4 (Dine-in)</td>
+                                <td>₹3,560</td>
+                                <td><span class="badge badge-warning">Preparing</span></td>
+                            </tr>
+                            <tr style="border-bottom:1px solid var(--border-color);">
+                                <td style="padding:1rem 0; font-weight:500;">#ORD-1023</td>
+                                <td>Jane Doe (Takeout)</td>
+                                <td>₹940</td>
+                                <td><span class="badge badge-success">Ready</span></td>
+                            </tr>
+                            <tr>
+                                <td style="padding:1rem 0; font-weight:500;">#ORD-1022</td>
+                                <td>Table 1 (Dine-in)</td>
+                                <td>₹6,800</td>
+                                <td><span class="badge" style="background:#E5E7EB;">Completed</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Live Notifications/Kitchen -->
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 style="font-size:1.125rem;">Kitchen Status</h3>
+                        <span class="badge badge-danger">3 Alerts</span>
+                    </div>
+                    <ul style="list-style:none; display:flex; flex-direction:column; gap:1rem;">
+                        <li class="flex items-center justify-between" style="font-size:0.875rem;">
+                            <span class="flex items-center gap-2"><span
+                                    style="width:8px; height:8px; border-radius:50%; background:var(--warning);"></span>
+                                Table 4 Order</span>
+                            <span class="text-secondary">5m ago</span>
+                        </li>
+                        <li class="flex items-center justify-between" style="font-size:0.875rem;">
+                            <span class="flex items-center gap-2"><span
+                                    style="width:8px; height:8px; border-radius:50%; background:var(--danger);"></span>
+                                Low Stock: Avocados</span>
+                            <span class="text-secondary">10m ago</span>
+                        </li>
+                        <li class="flex items-center justify-between" style="font-size:0.875rem;">
+                            <span class="flex items-center gap-2"><span
+                                    style="width:8px; height:8px; border-radius:50%; background:var(--success);"></span>
+                                #ORD-1023 Ready</span>
+                            <span class="text-secondary">12m ago</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/mock-db.js"></script>
+    <script>
+        lucide.createIcons();
+
+        function loadStats() {
+            const orders = window.db.get('orders');
+            const totalOrders = orders.length;
+            const revenue = orders.reduce((sum, o) => sum + o.total, 0);
+            
+            // Update Stats Cards
+            document.querySelector('.card:nth-child(1) h3').innerText = '₹' + revenue.toLocaleString();
+            document.querySelector('.card:nth-child(2) h3').innerText = totalOrders;
+            
+            // Update Recent Orders Table
+            const tbody = document.querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            orders.slice(0, 5).forEach(order => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid var(--border-color)';
+                const typeLabel = order.customer ? `${order.customer} (${order.type})` : `Table ${order.table} (${order.type})`;
+                
+                tr.innerHTML = `
+                    <td style="padding:1rem 0; font-weight:500;">#${order.id}</td>
+                    <td>${typeLabel}</td>
+                    <td>₹${order.total.toFixed(2)}</td>
+                    <td><span class="badge ${getStatusClass(order.status)}">${order.status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function getStatusClass(status) {
+            if (status === 'Pending') return '';
+            if (status === 'Preparing') return 'badge-warning';
+            if (status === 'Ready' || status === 'Completed') return 'badge-success';
+            return '';
+        }
+
+        loadStats();
+
+        // Real-time Updates
+        window.addEventListener('aura_db_update', loadStats);
+        setInterval(loadStats, 5000);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Admin - Reservations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/auth-check.js"></script>
+    <style>
+        .res-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .res-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .calendar-widget {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            gap: 0.5rem;
+        }
+
+        .calendar-day-header {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .calendar-day {
+            padding: 0.4rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .calendar-day:hover:not(.empty) {
+            background: var(--background);
+        }
+
+        .calendar-day.active {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+        }
+
+        .calendar-day.empty {
+            color: transparent;
+            cursor: default;
+        }
+
+        .res-list {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+        }
+
+        .res-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .res-table th,
+        .res-table td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+        }
+
+        .res-table th {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .res-table tr:hover:not(thead tr) {
+            background: #fafafa;
+        }
+
+        .res-actions button {
+            padding: 0.4rem;
+            border-radius: 4px;
+            background: var(--background);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .res-actions button:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard-admin.html" class="sidebar-logo">
+                <div class="logo-box">
+                    <i data-lucide="shield-check"></i>
+                </div>
+                <span>Aura Admin</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard-admin.html" class="sidebar-link"><i data-lucide="layout-dashboard"></i> Overview</a>
+            <a href="admin-menu.html" class="sidebar-link"><i data-lucide="utensils"></i> Menu Items</a>
+            <a href="admin-orders.html" class="sidebar-link"><i data-lucide="shopping-bag"></i> Orders</a>
+            <a href="admin-reservations.html" class="sidebar-link active"><i data-lucide="calendar-check"></i> Reservations</a>
+            <a href="admin-customers-staff.html" class="sidebar-link"><i data-lucide="users"></i> Customers & Staff</a>
+            <a href="admin-payments.html" class="sidebar-link"><i data-lucide="credit-card"></i> Payments & Invoices</a>
+            <a href="admin-reviews.html" class="sidebar-link"><i data-lucide="star"></i> Ratings & Reviews</a>
+            <a href="admin-settings.html" class="sidebar-link"><i data-lucide="clock"></i> Store Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button onclick="auraLogout()" class="sidebar-link" style="width:100%; border:none; background:none; text-align:left; cursor:pointer;"><i data-lucide="log-out"></i> Logout</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="page-header">
+            <button class="mobile-menu-toggle">
+                <i data-lucide="menu"></i>
+            </button>
+            <div>
+                <h2 style="font-size: 1.25rem;">Reservations</h2>
+                <p class="text-secondary" style="font-size: 0.875rem; margin-top: 0.25rem;">Manage upcoming table
+                    bookings and availability.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="btn btn-primary flex items-center gap-2"><i data-lucide="plus"
+                        style="width: 18px; height: 18px;"></i> New Booking</button>
+                <div
+                    style="width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items:center; justify-content:center; font-weight:600;">
+                    A</div>
+            </div>
+        </header>
+
+        <div class="content-wrapper res-container">
+            <div class="calendar-widget">
+                <div class="calendar-header">
+                    <button class="btn btn-secondary" style="padding: 0.25rem;"><i data-lucide="chevron-left" style="width:18px;"></i></button>
+                    <span id="calendar-month">March 2026</span>
+                    <button class="btn btn-secondary" style="padding: 0.25rem;"><i data-lucide="chevron-right" style="width:18px;"></i></button>
+                </div>
+                <div class="calendar-grid" id="calendar-days">
+                    <!-- Days injected by JS -->
+                </div>
+
+                <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                    <h4 style="font-size:0.9rem; margin-bottom: 1rem;" id="summary-date">Summary for Today</h4>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-secondary" style="font-size:0.875rem;">Total Bookings</span>
+                        <span style="font-weight:600;" id="summary-total">0</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-secondary" style="font-size:0.875rem;">Guests Expected</span>
+                        <span style="font-weight:600;" id="summary-guests">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="res-list">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 style="font-size:1.1rem;" id="list-title">All Reservations</h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="res-search" placeholder="Search name..." class="form-input">
+                        <select id="res-status-filter" class="form-input">
+                            <option value="all">All Status</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Seated">Seated</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="res-table">
+                        <thead>
+                            <tr>
+                                <th>Date/Time</th>
+                                <th>Customer Name</th>
+                                <th>Guests</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-res-body">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/mock-db.js"></script>
+    <script>
+        lucide.createIcons();
+
+        let currentSelectedDate = '';
+
+        function renderAdminReservations() {
+            const body = document.getElementById('admin-res-body');
+            const items = window.db ? window.db.get('reservations') : [];
+            const searchQuery = document.getElementById('res-search').value.toLowerCase();
+            const statusFilter = document.getElementById('res-status-filter').value;
+
+            let filtered = items.filter(r => {
+                const matchesSearch = r.customer.toLowerCase().includes(searchQuery);
+                const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
+                const matchesDate = !currentSelectedDate || r.date === currentSelectedDate;
+                return matchesSearch && matchesStatus && matchesDate;
+            });
+
+            // Update Summary
+            document.getElementById('summary-total').innerText = filtered.length;
+            document.getElementById('summary-guests').innerText = filtered.reduce((s, r) => s + parseInt(r.guests), 0);
+            if(currentSelectedDate) document.getElementById('summary-date').innerText = `Summary for ${currentSelectedDate}`;
+
+            body.innerHTML = filtered.map(r => `
+                <tr>
+                    <td>
+                        <div style="font-weight:500;">${r.date}</div>
+                        <div class="text-secondary" style="font-size:0.75rem;">${r.time}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight:500;">${r.customer}</div>
+                        <div class="text-secondary" style="font-size:0.75rem;">${r.phone || 'No phone'}</div>
+                    </td>
+                    <td>${r.guests}</td>
+                    <td><span class="badge badge-${r.status === 'Confirmed' ? 'success' : r.status === 'Pending' ? 'warning' : 'secondary'}">${r.status}</span></td>
+                    <td class="res-actions">
+                        ${r.status === 'Pending' ? `<button onclick="window.db.updateReservationStatus('${r.id}', 'Confirmed'); renderAdminReservations();" title="Confirm"><i data-lucide="check" style="width:14px; height:14px;"></i></button>` : ''}
+                        <button onclick="window.db.updateReservationStatus('${r.id}', 'Seated'); renderAdminReservations();" title="Mark Seated"><i data-lucide="user-check" style="width:14px; height:14px;"></i></button>
+                        <button onclick="if(confirm('Delete reservation?')) { window.db.deleteReservation('${r.id}'); renderAdminReservations(); }" title="Delete" style="color:var(--danger);"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            if(filtered.length === 0) {
+                body.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:2rem; color:var(--text-secondary);">No reservations found matching your criteria.</td></tr>`;
+            }
+
+            if(typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // Simple Calendar Generation
+        function initCalendar() {
+            const grid = document.getElementById('calendar-days');
+            const dayHeaders = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+            let html = dayHeaders.map(d => `<div class="calendar-day-header">${d}</div>`).join('');
+            
+            // Just March 2026 for demo
+            for(let i=0; i<initialEmptyDays(2026, 2); i++) html += `<div class="calendar-day empty">.</div>`;
+            for(let d=1; d<=31; d++) {
+                const dateStr = `2026-03-${d.toString().padStart(2, '0')}`;
+                html += `<div class="calendar-day" data-date="${dateStr}" onclick="selectDate(this, '${dateStr}')">${d}</div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        function initialEmptyDays(y, m) { return new Date(y, m, 1).getDay(); }
+
+        window.selectDate = function(el, date) {
+            document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('active'));
+            if(currentSelectedDate === date) {
+                currentSelectedDate = '';
+                document.getElementById('list-title').innerText = 'All Reservations';
+            } else {
+                currentSelectedDate = date;
+                el.classList.add('active');
+                document.getElementById('list-title').innerText = `Reservations for ${date}`;
+            }
+            renderAdminReservations();
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCalendar();
+            renderAdminReservations();
+            document.getElementById('res-search').addEventListener('input', renderAdminReservations);
+            document.getElementById('res-status-filter').addEventListener('change', renderAdminReservations);
+        });
+
+        window.addEventListener('aura_db_update', renderAdminReservations);
+    </script>
+</body>
+
+</html>

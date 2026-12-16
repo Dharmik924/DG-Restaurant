@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Waiter POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/auth-check.js"></script>
+    <style>
+        .pos-layout {
+            display: flex;
+            height: 100vh;
+            background: var(--bg-color);
+        }
+
+        .tables-section {
+            flex: 2;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .order-section {
+            flex: 1;
+            background: var(--card-bg);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .table-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .table-card.available {
+            border-color: var(--success);
+        }
+
+        .table-card.occupied {
+            border-color: var(--warning);
+            background-color: #FEF3C7;
+        }
+
+        .table-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .order-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .order-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .order-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .order-summary {
+            padding: 1.5rem;
+            background: var(--bg-color);
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+
+<body class="pos-layout">
+
+    <!-- Tables / Menu Section -->
+    <div class="tables-section">
+        <header class="flex justify-between items-center mb-8">
+            <div class="flex items-center gap-4">
+                <button class="mobile-menu-toggle">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div>
+                    <h2>Table Management</h2>
+                    <p class="text-secondary text-sm">Select a table to manage orders</p>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <button class="btn btn-primary" onclick="newWalkIn()"><i data-lucide="plus"></i> New Walk-in</button>
+                <div class="flex items-center gap-2"
+                    style="background:var(--card-bg); padding:0.5rem 1rem; border-radius:var(--radius-full); border:1px solid var(--border-color);">
+                    <div style="width:10px; height:10px; border-radius:50%; background:var(--success);"></div>
+                    <span class="text-sm font-medium">Walter White</span>
+                </div>
+                <button onclick="auraLogout()" class="btn btn-secondary" title="Logout"><i data-lucide="log-out"></i></button>
+            </div>
+        </header>
+
+        <div class="table-grid" id="tables-container">
+            <!-- Tables injected by JS -->
+        </div>
+
+        <div style="margin-top: 3rem;">
+            <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="globe" style="width:20px; color:var(--accent);"></i> Online & Website Orders
+            </h3>
+            <div class="grid grid-cols-2 gap-4" id="online-orders-grid">
+                <!-- Online orders will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Order Section -->
+    <div class="order-section">
+        <div class="order-header" id="order-header-container">
+            <!-- Header injected by JS -->
+        </div>
+
+        <div class="order-items" id="order-items-container">
+            <!-- Items injected by JS -->
+        </div>
+
+        <div class="order-summary" id="order-summary-container">
+            <!-- Summary injected by JS -->
+        </div>
+    </div>
+
+    <!-- Hidden Bill Template for Printing -->
+    <div id="bill-template">
+        <div class="bill-header">
+            <h1 style="margin-bottom: 0.5rem;">AURA DINING</h1>
+            <p>123 Restaurant Street, Foodie City</p>
+            <p>GSTIN: 07AAAAA0000A1Z5</p>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            <div>
+                <p><strong>Bill No:</strong> <span id="bill-no">#ORD-1022</span></p>
+                <p><strong>Table:</strong> <span id="bill-table">Table 1</span></p>
+            </div>
+            <div style="text-align: right;">
+                <p><strong>Date:</strong> <span id="bill-date">Today</span></p>
+                <p><strong>Waiter:</strong> Walter White</p>
+            </div>
+        </div>
+        <table class="bill-table" id="bill-items">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th style="text-align: right;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Items injected by JS -->
+            </tbody>
+        </table>
+        <div style="width: 100%; margin-top: 1rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span class="text-secondary">Subtotal</span>
+                <span id="bill-subtotal">₹0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span class="text-secondary">Tax (5%)</span>
+                <span id="bill-tax">₹0</span>
+            </div>
+            <div
+                style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.25rem; border-top: 2px solid #000; padding-top: 1rem;">
+                <span>Grand Total</span>
+                <span id="bill-total">₹0</span>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 3rem; border-top: 1px dashed #ccc; padding-top: 1rem;">
+            <p>Thank you for dining with us!</p>
+            <p style="font-size: 0.875rem;">Visit us again soon.</p>
+        </div>
+    </div>
+
+    <script src="js/mock-db.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Application State
+        const state = {
+            activeTableId: 1,
+            tables: [
+                { id: 1, name: "Table 1", status: "occupied", order: [{ name: "Butter Chicken", price: 450, quantity: 1, desc: "Mild spice, extra creamy" }, { name: "Masala Chai", price: 160, quantity: 2, desc: "Hot" }], time: "45m" },
+                { id: 2, name: "Table 2", status: "available", order: [], time: "" },
+                { id: 3, name: "Table 3", status: "available", order: [], time: "" },
+                { id: 4, name: "Table 4", status: "available", order: [], time: "" },
+                { id: 5, name: "Table 5", status: "occupied", order: [{ name: "Paneer Butter Masala", price: 320, quantity: 1, desc: "Rich and creamy" }], time: "15m" }
+            ],
+            taxRate: 0.05
+        };
+
+        // --- Core Rendering Functions ---
+        function renderTables() {
+            const container = document.getElementById('tables-container');
+            container.innerHTML = state.tables.map(table => `
+                <div class="table-card ${table.status} ${state.activeTableId === table.id ? 'active' : ''}" style="${state.activeTableId === table.id ? 'transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--accent);' : ''}" onclick="selectTable(${table.id})">
+                    <i data-lucide="users" style="width:32px; height:32px; color:var(--${table.status === 'occupied' ? 'warning' : 'success'}); margin:0 auto 1rem;"></i>
+                    <h3 style="margin-bottom:0.5rem;">${table.name}</h3>
+                    <span class="badge badge-${table.status === 'occupied' ? 'warning' : 'success'}">${table.status === 'occupied' ? `Occupied - ${table.time}` : 'Available'}</span>
+                    ${table.status === 'occupied' ? `<p class="text-sm font-medium mt-2">₹${calculateSubtotal(table.order) + calculateTax(table.order)}</p>` : ''}
+                </div>
+            `).join('');
+            if(typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function calculateSubtotal(order) {
+            return order.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        }
+        function calculateTax(order) {
+            return calculateSubtotal(order) * state.taxRate;
+        }
+
+        function renderActiveOrder() {
+            const table = state.tables.find(t => t.id === state.activeTableId);
+            
+            // Header
+            const headerContainer = document.getElementById('order-header-container');
+            headerContainer.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <h3 style="font-size:1.25rem;">${table.name} <span class="text-secondary" style="font-size:1rem; font-weight:normal;">#ORD-102${table.id}</span></h3>
+                    ${table.status === 'occupied' ? `<span class="badge badge-warning">In Progress</span>` : `<span class="badge badge-success">New Table</span>`}
+                </div>
+                <div class="flex gap-2 mt-4">
+                    <button class="btn btn-secondary w-full" onclick="openMenuModal()"><i data-lucide="utensils-crossed"></i> Add Items</button>
+                    ${table.status === 'available' ? `<button class="btn btn-primary w-full" onclick="occupyTable(${table.id})"><i data-lucide="users"></i> Seat Guests</button>` : ''}
+                </div>
+            `;
+
+            // Items
+            const itemsContainer = document.getElementById('order-items-container');
+            if (table.order.length === 0) {
+                itemsContainer.innerHTML = `<div style="text-align:center; padding: 2rem; color: var(--text-secondary);">No items ordered yet.<br><br>Click "Add Items" to begin.</div>`;
+            } else {
+                itemsContainer.innerHTML = table.order.map((item, index) => `
+                    <div class="order-item-row">
+                        <div class="flex gap-4 items-center">
+                            <div style="background:var(--bg-color); border:1px solid var(--border-color); padding:0.15rem 0.5rem; border-radius:var(--radius-full); display:flex; align-items:center; gap:0.5rem;">
+                                <button onclick="updateItemQty(${index}, -1)" style="border:none; background:none; cursor:pointer; color:var(--text-secondary); display:flex; align-items:center;"><i data-lucide="minus" style="width:10px; height:10px;"></i></button>
+                                <span style="font-weight:600; font-size:0.875rem; min-width:12px; text-align:center;">${item.quantity}</span>
+                                <button onclick="updateItemQty(${index}, 1)" style="border:none; background:none; cursor:pointer; color:var(--accent); display:flex; align-items:center;"><i data-lucide="plus" style="width:10px; height:10px;"></i></button>
+                            </div>
+                            <div>
+                                <p style="font-weight:500; font-size:0.875rem;">${item.name}</p>
+                                <p class="text-secondary" style="font-size:0.75rem;">${item.desc || ''}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p style="font-weight:500; font-size:0.875rem;">₹${item.price * item.quantity}</p>
+                            <span style="font-size:0.75rem; color:var(--danger); cursor:pointer;" onclick="removeItem(${index})"><i data-lucide="trash-2" style="width:12px; display:inline-block;"></i> Remove</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Summary
+            const subtotal = calculateSubtotal(table.order);
+            const tax = calculateTax(table.order);
+            const total = subtotal + tax;
+
+            const summaryContainer = document.getElementById('order-summary-container');
+            summaryContainer.innerHTML = `
+                <div class="flex justify-between text-sm mb-2 text-secondary">
+                    <span>Subtotal</span>
+                    <span>₹${subtotal.toFixed(2)}</span>
+                </div>
+                <div class="flex justify-between text-sm mb-4 text-secondary">
+                    <span>Tax (5%)</span>
+                    <span>₹${tax.toFixed(2)}</span>
+                </div>
+                <div class="flex justify-between items-center mb-6" style="font-weight:600; font-size:1.25rem;">
+                    <span>Total</span>
+                    <span>₹${total.toFixed(2)}</span>
+                </div>
+                <div class="flex gap-2">
+                    <button class="btn btn-danger" style="flex:1;" onclick="clearTable(${table.id})" ${table.order.length === 0 ? 'disabled' : ''}>Cancel Order</button>
+                    <button class="btn btn-primary" id="print-bill-local-btn" style="flex:2;" onclick="printAndPay()" ${table.order.length === 0 ? 'disabled' : ''}><i data-lucide="credit-card"></i> Print Bill & Pay</button>
+                </div>
+            `;
+
+            if(typeof lucide !== 'undefined') lucide.createIcons();
+            
+            // Sync with hidden bill template
+            document.getElementById('bill-no').innerText = `#ORD-102${table.id}`;
+            document.getElementById('bill-table').innerText = table.name;
+        }
+
+        window.newWalkIn = function() {
+            const availableTable = state.tables.find(t => t.status === 'available');
+            if (availableTable) {
+                occupyTable(availableTable.id);
+                selectTable(availableTable.id);
+                alert(`${availableTable.name} assigned for new walk-in.`);
+            } else {
+                alert('No tables available at the moment.');
+            }
+        };
+
+        window.selectTable = function(id) {
+            state.activeTableId = id;
+            renderTables();
+            renderActiveOrder();
+        };
+
+        window.occupyTable = function(id) {
+            const table = state.tables.find(t => t.id === id);
+            if (table) {
+                table.status = 'occupied';
+                table.time = '1m';
+                renderTables();
+                renderActiveOrder();
+            }
+        };
+
+        window.updateItemQty = function(itemIndex, delta) {
+            const table = state.tables.find(t => t.id === state.activeTableId);
+            const item = table.order[itemIndex];
+            item.quantity += delta;
+            if (item.quantity < 1) {
+                table.order.splice(itemIndex, 1);
+            }
+            if (table.order.length === 0) {
+                table.status = 'available';
+            }
+            renderTables();
+            renderActiveOrder();
+        };
+
+        window.removeItem = function(itemIndex) {
+            const table = state.tables.find(t => t.id === state.activeTableId);
+            table.order.splice(itemIndex, 1);
+            if(table.order.length === 0) {
+                table.status = 'available';
+            }
+            renderTables();
+            renderActiveOrder();
+        };
+
+        window.clearTable = function(id) {
+            if(confirm('Are you sure you want to cancel this order and clear the table?')) {
+                const table = state.tables.find(t => t.id === id);
+                table.order = [];
+                table.status = 'available';
+                renderTables();
+                renderActiveOrder();
+            }
+        };
+
+        window.printAndPay = function() {
+            // Waiter billing - trigger print
+            if(typeof prepareBill !== 'undefined') prepareBill(); // Try to use app.js logic if present
+            else {
+                // Inline prepare bill
+                const table = state.tables.find(t => t.id === state.activeTableId);
+                const tbody = document.querySelector('#bill-items tbody');
+                tbody.innerHTML = table.order.map(item => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.quantity}</td>
+                        <td>₹${item.price}</td>
+                        <td style="text-align: right;">₹${item.price * item.quantity}</td>
+                    </tr>
+                `).join('');
+                document.getElementById('bill-subtotal').innerText = '₹' + calculateSubtotal(table.order).toFixed(2);
+                document.getElementById('bill-tax').innerText = '₹' + calculateTax(table.order).toFixed(2);
+                document.getElementById('bill-total').innerText = '₹' + (calculateSubtotal(table.order) + calculateTax(table.order)).toFixed(2);
+                document.getElementById('bill-date').innerText = new Date().toLocaleDateString();
+            }
+            window.print();
+            
+            // After mock print, clear the table
+            setTimeout(() => {
+                if(confirm('Did the payment succeed? Click OK to clear the table.')) {
+                    clearTable(state.activeTableId);
+                }
+            }, 1000);
+        };
+
+        // --- Waiter Add Item Modal Logic ---
+        const menuModal = document.createElement('div');
+        menuModal.className = 'modal';
+        menuModal.style.cssText = 'display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; backdrop-filter: blur(4px);';
+        
+        menuModal.innerHTML = `
+            <div class="modal-content animate-fade-in" style="background: var(--bg-color); border: 1px solid var(--border-color); padding: 2rem; border-radius: var(--radius-lg); width: 95%; max-width: 1200px; height: 90vh; display: flex; flex-direction: column; position: relative;">
+                <button class="close-menu-modal" style="position: absolute; right: 1.5rem; top: 1.5rem; background: var(--card-bg); border: 1px solid var(--border-color); cursor: pointer; color: var(--text-secondary); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i data-lucide="x"></i></button>
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.5rem; font-weight: 700; color: var(--accent);">Menu items</h3>
+                    <p class="text-secondary text-sm">Click 'Add to Table' to add items instantly.</p>
+                    <div style="width:100%; max-width: 400px; position: relative; margin-top: 1rem; margin-bottom: 1rem;">
+                        <i data-lucide="search" style="position:absolute; left:1rem; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--text-secondary);"></i>
+                        <input type="text" id="waiter-menu-search" class="form-input" placeholder="Search dish..." style="padding-left: 2.75rem; border-radius: var(--radius-full);">
+                    </div>
+                    
+                    <div class="flex gap-2 mb-4" style="overflow-x:auto; padding-bottom:0.5rem;" id="waiter-menu-filters">
+                        <button class="btn filter-btn active" style="background:var(--accent); color:#fff; border-radius:var(--radius-full); padding: 0.35rem 1rem; font-size: 0.85rem;" data-filter="all">All</button>
+                        <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full); padding: 0.35rem 1rem; font-size: 0.85rem;" data-filter="north-indian">North Indian</button>
+                        <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full); padding: 0.35rem 1rem; font-size: 0.85rem;" data-filter="south-indian">South Indian</button>
+                        <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full); padding: 0.35rem 1rem; font-size: 0.85rem;" data-filter="chinese">Chinese</button>
+                        <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full); padding: 0.35rem 1rem; font-size: 0.85rem;" data-filter="breads">Breads</button>
+                        <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full); padding: 0.35rem 1rem; font-size: 0.85rem;" data-filter="desserts">Dessert</button>
+                        <button class="btn btn-secondary filter-btn" style="border-radius:var(--radius-full); padding: 0.35rem 1rem; font-size: 0.85rem;" data-filter="beverages">Beverage</button>
+                    </div>
+                </div>
+                <div id="waiter-menu-grid" class="grid grid-cols-4 gap-4" style="overflow-y: auto; flex: 1; padding-right: 0.5rem; align-content: flex-start; margin-right: -0.5rem;">
+                    <!-- Items mapped here via JS -->
+                </div>
+            </div>
+        `;
+        document.body.appendChild(menuModal);
+
+        window.openMenuModal = function() {
+            menuModal.style.display = 'flex';
+            renderWaiterMenu();
+        };
+
+        document.querySelector('.close-menu-modal').addEventListener('click', () => {
+            menuModal.style.display = 'none';
+        });
+
+        menuModal.addEventListener('click', (e) => {
+            if(e.target === menuModal) menuModal.style.display = 'none';
+        });
+
+        function renderWaiterMenu() {
+            const grid = document.getElementById('waiter-menu-grid');
+            const items = window.db ? window.db.get('menu') : [];
+            const searchInput = document.getElementById('waiter-menu-search');
+            const searchQuery = searchInput ? searchInput.value.toLowerCase() : '';
+            const activeFilterObj = document.querySelector('#waiter-menu-filters .active');
+            const activeFilter = activeFilterObj ? activeFilterObj.getAttribute('data-filter') : 'all';
+            
+            let html = '';
+            items.forEach((item, index) => {
+                if (searchQuery && !item.name.toLowerCase().includes(searchQuery) && !(item.desc||'').toLowerCase().includes(searchQuery)) return;
+                if (activeFilter !== 'all' && item.category !== activeFilter) return;
+                
+                html += `
+                <div class="card menu-card flex flex-col animate-fade-in" style="animation-delay:${(index % 10)*0.03}s; height: 100%; display: flex;" data-category="${item.category}">
+                    <div class="menu-img flex items-center justify-center" style="background:#E5E7EB; border-radius:var(--radius-md) var(--radius-md) 0 0; padding:0; height:180px; margin: -1.5rem -1.5rem 1rem -1.5rem;">
+                        <img src="${item.img}" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;" alt="${item.name}" loading="lazy" onerror="this.src='images/media__1773303494335.png'">
+                    </div>
+                    <div class="flex justify-between items-center mb-1 text-sm font-bold" style="flex-wrap: wrap; gap: 4px;">
+                        <h3 class="m-0">${item.name}</h3>
+                        <span class="price m-0">₹${item.price}</span>
+                    </div>
+                    <p class="text-xs text-secondary mb-4" style="flex-grow: 1;">${item.desc || 'No description'}</p>
+                    <div style="margin-top:auto;">
+                        <button class="btn btn-secondary w-full" style="width:100%; font-size:0.8rem; background: var(--card-bg);" onclick="addMenuToOrder('${item.name.replace(/'/g, "\\'")}', ${item.price}, '${(item.desc||'').replace(/'/g, "\\'")}')">
+                            <i data-lucide="plus" style="width:14px;height:14px;"></i> Add to Table
+                        </button>
+                    </div>
+                </div>`;
+            });
+            grid.innerHTML = html;
+            if(typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        window.addMenuToOrder = function(name, price, desc) {
+            const table = state.tables.find(t => t.id === state.activeTableId);
+            const existingItem = table.order.find(i => i.name === name);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                table.order.push({ name, price, desc, quantity: 1 });
+            }
+            // Temporarily occupy if available
+            if (table.status === 'available') {
+                table.status = 'occupied';
+                table.time = 'Just now';
+            }
+            renderTables();
+            renderActiveOrder();
+        }
+
+        document.getElementById('waiter-menu-search').addEventListener('input', renderWaiterMenu);
+        document.querySelectorAll('#waiter-menu-filters .filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('#waiter-menu-filters .filter-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.classList.add('btn-secondary');
+                    b.style.background = '';
+                    b.style.color = '';
+                });
+                btn.classList.add('active');
+                btn.classList.remove('btn-secondary');
+                btn.style.background = 'var(--accent)';
+                btn.style.color = '#fff';
+                renderWaiterMenu();
+            });
+        });
+
+        // --- Online Orders Mockup ---
+        function loadOnlineOrders() {
+            if(!window.db) return;
+            const orders = window.db.get('orders');
+            const onlineGrid = document.getElementById('online-orders-grid');
+            onlineGrid.innerHTML = '';
+
+            const onlineOrders = orders.filter(o => o.type === 'Online' || o.type === 'UPI' || o.type === 'Takeaway');
+            
+            if (onlineOrders.length === 0) {
+                onlineGrid.innerHTML = '<p class="text-secondary" style="grid-column: span 2;">No pending online/takeaway orders.</p>';
+                return;
+            }
+
+            onlineOrders.slice(0, 4).forEach(order => {
+                const card = document.createElement('div');
+                card.className = 'card bg-card';
+                card.style.borderLeft = `4px solid ${order.status === 'Pending' ? 'var(--warning)' : 'var(--success)'}`;
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <div style="font-weight:700; color:var(--text-primary); margin-bottom: 2px;">#${order.id}</div>
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">${order.items_count} items • ₹${order.total.toFixed(2)}</div>
+                        </div>
+                        <span class="badge ${order.status === 'Pending' ? 'badge-warning' : 'badge-success'}">${order.status}</span>
+                    </div>
+                    <div class="flex gap-2">
+                        ${order.status === 'Pending' ? `<button class="btn w-full" style="font-size:0.75rem; padding: 0.5rem; background: #FEF3C7; color: #D97706;" onclick="window.updateOrder('${order.id}', 'Preparing')">Accept</button>` : ''}
+                        ${order.status === 'Preparing' ? `<button class="btn btn-primary w-full" style="font-size:0.75rem; padding: 0.5rem;" onclick="window.updateOrder('${order.id}', 'Ready')">Mark Ready</button>` : ''}
+                        ${order.status === 'Ready' ? `<button class="btn btn-secondary w-full" style="font-size:0.75rem; padding: 0.5rem;" onclick="window.db.deleteOrder('${order.id}'); loadOnlineOrders();"><i data-lucide="check" style="width: 14px;"></i> Done</button>` : ''}
+                    </div>
+                `;
+                onlineGrid.appendChild(card);
+            });
+            if(typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        window.updateOrder = function(id, status) {
+            window.db.updateOrderStatus(id, status);
+            loadOnlineOrders();
+        }
+
+        // Add a mock method to map to our dummy DB for completion
+        if(window.db && !window.db.deleteOrder) {
+            window.db.deleteOrder = function(id) {
+                const orders = this.get('orders');
+                this.save('orders', orders.filter(o => o.id !== id));
+            }
+        }
+
+        // Initial Boot
+        renderTables();
+        renderActiveOrder();
+        loadOnlineOrders();
+        
+        window.addEventListener('aura_db_update', () => {
+            loadOnlineOrders();
+            if(menuModal.style.display === 'flex') renderWaiterMenu();
+        });
+        setInterval(loadOnlineOrders, 10000);
+    </script>
+</body>
+
+</html>

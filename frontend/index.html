@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura | Modern Dining</title>
+    <meta name="description"
+        content="Aura minimal restaurant management system. Reserve a table, order food, and explore our menu.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/auth-check.js"></script>
+
+    <style>
+        .hero {
+            text-align: center;
+            padding: 6rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            letter-spacing: -0.05em;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-btns {
+                flex-direction: column;
+            }
+
+            .hero-btns .btn {
+                width: 100%;
+            }
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="nav-brand">
+                <i data-lucide="utensils"></i> Aura
+            </a>
+            <div class="nav-links" id="nav-links-auth">
+                <a href="menu.html" class="nav-link">Menu</a>
+                <a href="reservations.html" class="nav-link">Reservations</a>
+                <a href="login.html" class="btn btn-secondary" id="login-btn">Login</a>
+                <a href="customer-panel.html" class="btn btn-secondary" id="dashboard-btn" style="display:none;">Dashboard</a>
+                <a href="cart.html" class="btn btn-primary"><i data-lucide="shopping-cart"
+                        style="width: 16px; height: 16px;"></i> Cart (0)</a>
+            </div>
+            <button class="mobile-menu-toggle">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero animate-fade-in">
+        <div class="container">
+            <h1>Savor Pure Veg Excellence.</h1>
+            <p>Experience exquisite vegetarian flavors wrapped in a modern, minimalistic ambiance. 100% Pure Veg kitchen. Order online, reserve a table, and savor the moment.</p>
+            <div class="hero-btns">
+                <a href="menu.html" class="btn btn-primary"><i data-lucide="coffee"></i> Browse Menu</a>
+                <a href="reservations.html" class="btn btn-secondary"><i data-lucide="calendar"></i> Book a Table</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container py-12">
+        <h2 class="section-title">Popular Choices</h2>
+        <div class="grid grid-cols-3 gap-4" id="featured-menu">
+            <!-- Simulated menu items via JS -->
+        </div>
+    </main>
+
+    <footer class="py-12"
+        style="background: var(--card-bg); border-top: 1px solid var(--border-color); margin-top: 4rem;">
+        <div class="container text-center">
+            <p class="text-secondary mb-4">&copy; 2026 Aura Dining. All rights reserved.</p>
+            <div class="flex justify-center gap-4">
+                <a href="admin-login/" class="nav-link">Admin Portal</a>
+                <a href="waiter-login/" class="nav-link">Waiter Login</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/mock-db.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Load featured menu from mock db
+        const featuredMenuContainer = document.getElementById('featured-menu');
+        const featuredItems = window.db ? window.db.get('menu').slice(0, 3) : [];
+
+        featuredItems.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = "card menu-card flex flex-col animate-fade-in";
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.style.height = "100%";
+            card.innerHTML = `
+                <div class="menu-img flex items-center justify-center p-0" style="background:#E5E7EB; border-radius:var(--radius-md); height:180px;">
+                   <img src="${item.img}" alt="${item.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;" onerror="this.src='images/media__1773303494335.png'">
+                </div>
+                <div class="flex justify-between items-center mb-2 mt-4" style="flex-wrap: wrap; gap: 4px;">
+                    <h3 class="font-semibold text-sm m-0">${item.name}</h3>
+                    <span class="price m-0">₹${item.price}</span>
+                </div>
+                <p class="mb-4 text-xs text-secondary flex-grow">${item.desc}</p>
+                <div style="margin-top:auto;">
+                    <button class="btn btn-secondary w-full" style="width:100%; font-size:0.75rem;"><i data-lucide="plus" style="width:14px;height:14px;"></i> Add to Cart</button>
+                </div>
+            `;
+            featuredMenuContainer.appendChild(card);
+        });
+
+        // lucide icons handled by app.js or auth-check.js
+    </script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
